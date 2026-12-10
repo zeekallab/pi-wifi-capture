@@ -1,0 +1,17 @@
+#!/bin/sh
+# Root helper for the web UI (sudoers allows only this program). Fixed verbs, one
+# validated radio id; the UI itself runs unprivileged as user wifigre.
+set -eu
+verb="${1:-}"; id="${2:-}"
+case "$id" in ([0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; (*) echo "bad radio id" >&2; exit 2;; esac
+unit="wifi-radio@$id.service"
+case "$verb" in
+  start|stop|restart)
+    [ "$verb" = stop ] || [ -f "/etc/wifi-gre/radio-$id.env" ] || { echo "radio not configured" >&2; exit 3; }
+    systemctl "$verb" "$unit" ;;
+  enable)
+    [ -f "/etc/wifi-gre/radio-$id.env" ] || { echo "radio not configured" >&2; exit 3; }
+    systemctl enable "$unit" ;;
+  disable) systemctl disable --now "$unit" ;;
+  *) echo "usage: wifi-gre-ctl start|stop|restart|enable|disable <id>" >&2; exit 2 ;;
+esac

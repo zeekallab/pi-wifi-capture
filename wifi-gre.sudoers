@@ -1,0 +1,1 @@
+wifigre ALL=(root) NOPASSWD: /usr/local/sbin/wifi-gre-ctl

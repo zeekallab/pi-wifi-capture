@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi capture radios – sign in</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+<form class="login-card" method="post" action="{{ url_for('login') }}">
+  <h1>Wi-Fi capture radios</h1>
+  <p class="muted">Sign in to manage this Pi's monitor adapters.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <label>Username <input name="username" autocomplete="username" required autofocus></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit" class="primary">Sign in</button>
+</form>
+</body>
+</html>

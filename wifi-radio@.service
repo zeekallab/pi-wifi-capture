@@ -1,0 +1,15 @@
+[Unit]
+Description=Wi-Fi capture radio %i -> GRE 0x8200 forwarder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/wifi-gre/radio-%i.env
+ExecStartPre=/usr/local/sbin/wifi-radio-setup.sh
+ExecStart=/usr/bin/python3 -u /usr/local/sbin/wifi-gre-forwarder.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

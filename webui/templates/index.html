@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi capture radios</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Wi-Fi capture radios</h1>
+    <p class="muted">Monitor-mode adapters on this Pi. Captured 802.11 frames are forwarded as GRE to a Zeek / Corelight sensor for analysis.</p>
+  </div>
+  <aside id="health" class="health" aria-label="Pi health">loading…</aside>
+</header>
+
+<main>
+  <section class="card global">
+    <h2>Global settings</h2>
+    <div class="row">
+      <label>Country (legal channels)
+        <select id="country"></select>
+      </label>
+      <span id="reg" class="muted small"></span>
+    </div>
+    <fieldset class="gre">
+      <legend>GRE / VXLAN output</legend>
+      <div class="choices" id="transport">
+        <label class="choice"><input type="radio" name="transport" value="gre"><span>GRE</span></label>
+        <label class="choice"><input type="radio" name="transport" value="vxlan"><span>VXLAN</span></label>
+      </div>
+      <label>Destination IP
+        <input id="gre-dest" inputmode="decimal" maxlength="15" placeholder="10.254.200.1">
+      </label>
+      <p class="muted small">All radios send to this destination. VXLAN uses UDP 4789.</p>
+    </fieldset>
+    <div class="actions">
+      <button id="save-global" class="primary">Apply global settings</button>
+      <button id="restart-all">Restart all radios</button>
+      <button id="export">Export config</button>
+      <label class="button">Import config<input id="import" type="file" accept="application/json,.json" hidden></label>
+      <button id="password">Change password</button>
+      <button id="logout">Sign out ({{ user }})</button>
+    </div>
+    <p id="global-msg" class="msg" role="status"></p>
+  </section>
+
+  <section id="radios" class="radios" aria-live="polite"></section>
+</main>
+
+<dialog id="pw-dialog">
+  <form method="dialog" id="pw-form">
+    <h2>Change password</h2>
+    <label>Current password <input id="pw-current" type="password" autocomplete="current-password" required></label>
+    <label>New password (8+ characters) <input id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p id="pw-msg" class="msg"></p>
+    <div class="actions">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button id="pw-save" class="primary" value="default">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<template id="radio-template">
+  <article class="card radio">
+    <header class="radio-head">
+      <div>
+        <h2 class="r-title"></h2>
+        <p class="muted small r-ident"></p>
+        <p class="small r-badges"></p>
+      </div>
+      <div class="r-status">
+        <span class="pill r-unit"></span>
+        <p class="small r-rate"></p>
+        <div class="actions tight">
+          <button class="r-start">Start</button>
+          <button class="r-stop">Stop</button>
+        </div>
+      </div>
+    </header>
+    <p class="r-absent warn" hidden>Not plugged in. Settings are kept and apply when this adapter returns.</p>
+    <div class="r-form">
+      <label>Name <input class="r-name" maxlength="32" placeholder="e.g. Alfa 5 GHz"></label>
+
+      <fieldset><legend>Mode</legend>
+        <div class="choices r-mode"></div>
+      </fieldset>
+
+      <div class="r-fixed">
+        <fieldset><legend>Band</legend><div class="choices r-band"></div></fieldset>
+        <label>Channel <select class="r-channel"></select></label>
+      </div>
+
+      <div class="r-hop">
+        <fieldset><legend>Channel set</legend><div class="choices stack r-preset"></div></fieldset>
+        <label class="r-custom-wrap">Custom channels <input class="r-custom" placeholder="1, 6, 11, 149, 157"></label>
+        <label>Time on each channel: <output class="r-dwell-out"></output> ms
+          <input class="r-dwell" type="range" min="100" max="2000" step="50">
+        </label>
+        <p class="muted small r-hop-note"></p>
+      </div>
+
+      <fieldset><legend>Channel width</legend><div class="choices r-width"></div>
+        <p class="muted small">Wider captures 40/80 MHz traffic, but 20 MHz frames on the secondary part of the channel are missed. Unsupported widths fall back to 20 MHz.</p>
+      </fieldset>
+      <fieldset><legend>Radar (DFS) channels</legend><div class="choices r-dfs"></div></fieldset>
+      <fieldset><legend>Frames to forward</legend><div class="choices stack r-frames"></div>
+        <p class="muted small">Without data frames the sensor can't see video streams or station traffic, but bandwidth drops a lot.</p>
+      </fieldset>
+
+      <div class="actions">
+        <button class="primary r-apply">Apply</button>
+        <button class="r-logs-btn">Show log</button>
+      </div>
+      <p class="msg r-msg" role="status"></p>
+      <pre class="r-logs" hidden></pre>
+    </div>
+  </article>
+</template>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
